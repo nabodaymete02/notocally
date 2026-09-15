@@ -4,6 +4,7 @@ import CalloutView from './blocks/CalloutView.jsx'
 import ReferenceView from './blocks/ReferenceView.jsx'
 import FlashcardsView from './blocks/FlashcardsView.jsx'
 import ImageView from './blocks/ImageView.jsx'
+import PdfView from './blocks/PdfView.jsx'
 import LinkView from './blocks/LinkView.jsx'
 
 const VIEW_COMPONENTS = {
@@ -13,6 +14,7 @@ const VIEW_COMPONENTS = {
   reference: ReferenceView,
   flashcards: FlashcardsView,
   image: ImageView,
+  pdf: PdfView,
   link: LinkView,
 }
 

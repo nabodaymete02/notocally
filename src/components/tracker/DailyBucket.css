@@ -1,3 +1,13 @@
+.bucket-count {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-radius: 2px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
 .bucket-add-form {
   display: flex;
   gap: 8px;
@@ -19,136 +29,103 @@
   outline-offset: 1px;
 }
 
-.bucket-stack {
-  position: relative;
-  min-height: 150px;
-  padding-top: 8px;
-}
-
-.bucket-empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  border: 1px dashed var(--line);
-  border-radius: 2px;
+.bucket-list {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.bucket-card {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: min(300px, 88%);
+.bucket-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 16px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  border: 1px solid var(--accent);
-  border-radius: 2px;
-  box-shadow: 0 1px 3px var(--shadow);
-  font-size: 0.92rem;
-  text-align: left;
-  cursor: default;
-  filter: brightness(0.95);
-  z-index: var(--z);
-  transform: translateX(-50%) translateY(calc(var(--depth) * 14px));
-  transition: transform 0.22s ease, opacity 0.22s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  max-height: 120px;
+  overflow: hidden;
+  opacity: 1;
+  transition: max-height 0.2s ease, opacity 0.2s ease, padding 0.2s ease;
 }
 
-.bucket-card.is-top {
-  cursor: grab;
-  filter: none;
-  box-shadow: 0 3px 8px var(--shadow);
+.bucket-item:last-child {
+  border-bottom: none;
 }
 
-/* Buried cards mostly sit behind the top one — raise whichever card the
-   pointer is over so its reorder/remove controls are actually reachable. */
-.bucket-card:not(.is-top):hover,
-.bucket-card:not(.is-top):focus-within {
-  z-index: 999;
-  filter: none;
-  box-shadow: 0 4px 10px var(--shadow);
-}
-
-.bucket-card.is-top:hover {
-  box-shadow: 0 5px 12px var(--shadow);
-}
-
-.bucket-card.is-top:active {
-  cursor: grabbing;
-}
-
-.bucket-card.is-popping {
-  transform: translateX(-50%) translateY(-64px) scale(0.9);
+.bucket-item.is-done {
+  max-height: 0;
   opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-color: transparent;
   pointer-events: none;
 }
 
-.bucket-card-text {
+.bucket-check {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.bucket-check input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.bucket-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
   word-break: break-word;
 }
 
-.bucket-card-controls {
+.bucket-item-controls {
   display: flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
 }
 
-.bucket-card-move,
-.bucket-card-remove {
+.bucket-item-move,
+.bucket-item-remove {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: none;
-  color: var(--accent-ink);
-  opacity: 0.55;
+  color: var(--muted);
+  opacity: 0.6;
   cursor: pointer;
   font-size: 0.9rem;
   line-height: 1;
 }
 
-.bucket-card-move {
-  font-size: 0.8rem;
+.bucket-item-move {
+  font-size: 0.78rem;
 }
 
-.bucket-card-move:hover:not(:disabled),
-.bucket-card-remove:hover {
+.bucket-item-move:hover:not(:disabled),
+.bucket-item-move:focus-visible:not(:disabled),
+.bucket-item-remove:hover,
+.bucket-item-remove:focus-visible {
   opacity: 1;
+  color: var(--ink);
 }
 
-.bucket-card-move:disabled {
+.bucket-item-move:disabled {
   opacity: 0.2;
   cursor: not-allowed;
-}
-
-.bucket-drop-zone {
-  margin-top: 14px;
-  padding: 10px;
-  text-align: center;
-  border: 1px dashed var(--line);
-  border-radius: 2px;
-  color: var(--muted);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-}
-
-.bucket-drop-zone.is-over {
-  border-color: var(--good);
-  color: var(--good);
-  background: var(--good-soft);
 }
 
 .bucket-done {
@@ -187,8 +164,39 @@
   gap: 4px;
 }
 
-.bucket-done-list li {
+.bucket-done-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bucket-done-text {
+  flex: 1;
+  min-width: 0;
   font-size: 0.86rem;
   color: var(--muted);
   text-decoration: line-through;
+  word-break: break-word;
+}
+
+.bucket-done-restore {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.bucket-done-restore:hover,
+.bucket-done-restore:focus-visible {
+  opacity: 1;
+  color: var(--accent-ink);
 }

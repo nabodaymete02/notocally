@@ -4,6 +4,7 @@ import CalloutBlock from './blocks/CalloutBlock.jsx'
 import ReferenceBlock from './blocks/ReferenceBlock.jsx'
 import FlashcardsBlock from './blocks/FlashcardsBlock.jsx'
 import ImageBlock from './blocks/ImageBlock.jsx'
+import PdfBlock from './blocks/PdfBlock.jsx'
 import LinkBlock from './blocks/LinkBlock.jsx'
 import './blocks/Blocks.css'
 import './Block.css'
@@ -15,6 +16,7 @@ const BLOCK_COMPONENTS = {
   reference: ReferenceBlock,
   flashcards: FlashcardsBlock,
   image: ImageBlock,
+  pdf: PdfBlock,
   link: LinkBlock,
 }
 

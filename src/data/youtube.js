@@ -34,3 +34,7 @@ export function youtubeThumbnailUrl(videoId) {
 export function youtubeWatchUrl(videoId) {
   return `https://www.youtube.com/watch?v=${videoId}`
 }
+
+export function youtubeEmbedUrl(videoId) {
+  return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`
+}

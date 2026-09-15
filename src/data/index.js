@@ -32,7 +32,12 @@ export {
   reorderBlocks,
 } from './tree.js'
 
-export { extractYouTubeId, youtubeThumbnailUrl, youtubeWatchUrl } from './youtube.js'
+export {
+  extractYouTubeId,
+  youtubeThumbnailUrl,
+  youtubeWatchUrl,
+  youtubeEmbedUrl,
+} from './youtube.js'
 
 export { generateId } from './id.js'
 
@@ -51,6 +56,7 @@ export {
   sortedImportantDates,
   addTodo,
   popTodo,
+  restoreTodo,
   deleteTodo,
   reorderTodos,
   pruneDoneToday,

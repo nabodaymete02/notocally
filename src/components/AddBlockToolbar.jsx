@@ -32,6 +32,7 @@ const BLOCK_TYPES = [
     }),
   },
   { key: 'image', label: 'Image', factory: () => ({ type: 'image', url: '', alt: '' }) },
+  { key: 'pdf', label: 'PDF', factory: () => ({ type: 'pdf', url: '', name: '' }) },
   {
     key: 'link',
     label: 'Link',

@@ -130,6 +130,15 @@ export function popTodo(tracker, id) {
   return { ...tracker, todos: { stack, done } }
 }
 
+// Undoes an accidental check-off — moves a task from "done today" back into the stack.
+export function restoreTodo(tracker, id) {
+  const item = tracker.todos.done.find((t) => t.id === id)
+  if (!item) return tracker
+  const done = tracker.todos.done.filter((t) => t.id !== id)
+  const stack = [...tracker.todos.stack, { id: item.id, text: item.text, createdAt: now() }]
+  return { ...tracker, todos: { stack, done } }
+}
+
 export function deleteTodo(tracker, id) {
   return { ...tracker, todos: { ...tracker.todos, stack: tracker.todos.stack.filter((t) => t.id !== id) } }
 }

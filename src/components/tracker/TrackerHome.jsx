@@ -12,6 +12,7 @@ import {
   deleteImportantDate,
   addTodo,
   popTodo,
+  restoreTodo,
   deleteTodo,
   reorderTodos,
   clearDoneToday,
@@ -122,6 +123,7 @@ export default function TrackerHome() {
           todos={tracker.todos}
           onAdd={(text) => update((t) => addTodo(t, text))}
           onPop={(id) => update((t) => popTodo(t, id))}
+          onRestore={(id) => update((t) => restoreTodo(t, id))}
           onRemove={(id) => update((t) => deleteTodo(t, id))}
           onMove={handleMoveTodo}
           onClearDone={() => update((t) => clearDoneToday(t))}
