@@ -3,6 +3,7 @@ import multer from 'multer'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { promises as fs } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import {
   DATA_DIR,
   listSubjects,
@@ -15,6 +16,7 @@ import {
   writeTracker,
 } from './store.js'
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = process.env.PORT || 4001
 
 const app = express()
@@ -91,6 +93,19 @@ app.post('/api/subjects/:id/assets', upload.single('file'), async (req, res) => 
   await fs.writeFile(path.join(assetsDir, filename), req.file.buffer)
 
   res.status(201).json({ url: `/api/assets/${dirName}/assets/${filename}` })
+})
+
+// Serves the Vite production build (`npm run build` -> dist/) on the same
+// origin as the API, so the Electron window (and a plain browser tab, if
+// you skip Electron and just run `node server/index.js`) can load one URL
+// with no dev-only proxy involved. Only reachable for non-API paths, and
+// only does anything once dist/ actually exists.
+const DIST_DIR = path.join(__dirname, '..', 'dist')
+app.use(express.static(DIST_DIR))
+app.get(/^\/(?!api\/).*/, (req, res) => {
+  res.sendFile(path.join(DIST_DIR, 'index.html'), (err) => {
+    if (err) res.status(404).send('Frontend build not found — run `npm run build` first.')
+  })
 })
 
 app.listen(PORT, () => {

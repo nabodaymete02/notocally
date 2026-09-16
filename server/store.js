@@ -3,7 +3,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-export const DATA_DIR = path.join(__dirname, '..', 'data')
+
+// In the packaged Electron app, electron/main.cjs sets DATA_DIR to a
+// writable per-user folder (app.getPath('userData')) before spawning this
+// process, since the install directory itself may not be writable and
+// shouldn't hold personal data anyway. Plain `node server/index.js` (dev,
+// or browser-only use) has no such env var, so it falls back to the
+// project-relative `data/` folder exactly as before.
+export const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data')
 
 export function slugify(title) {
   const slug = String(title)
