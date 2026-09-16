@@ -20,6 +20,8 @@ local `data/tracker.json` file:
   "done today" strip that clears itself each morning
 - a **reading / long-term task list**, grouped by subject, each task with
   an optional deadline
+- a **daily diary**, one freeform page per day, autosaved as you type, with
+  a date picker to open any past (or backfilled) day
 
 ## Study Ledger
 
@@ -35,6 +37,7 @@ kinds of content:
   pasted verbatim
 - flashcards with the answer hidden behind a reveal toggle
 - images — paste one from the clipboard or pick a file
+- PDFs — drop or pick a file, rendered inline in the section
 - links, with YouTube URLs shown as a clickable thumbnail
 - a "reviewed" checkbox per section, which feeds a progress bar for the
   whole subject
@@ -60,6 +63,7 @@ account, no cloud, no external server.
 - Express (a small local API under `server/`, reading/writing `data/`)
 - React Router
 - Plain CSS (no UI framework)
+- Electron (optional desktop wrapper — see below)
 
 ## Getting started
 
@@ -79,11 +83,23 @@ Other scripts:
 npm run build     # production build of the frontend to dist/
 npm run preview   # preview the production build locally
 npm run server    # run just the API server on its own
+npm run electron  # build the frontend, then launch it in a desktop window
+npm run dist      # build an installable desktop app (electron-builder, Windows/NSIS)
 ```
+
+## Desktop app
+
+`npm run electron` builds the frontend and opens it in an Electron window,
+backed by the same Express server (spawned as a child process,
+`electron/main.cjs`). `npm run dist` packages that into an installer via
+electron-builder, output to `release/` (gitignored). The packaged app stores
+its data under the OS per-user app-data folder instead of the install
+directory, so it survives updates and doesn't need elevated permissions.
 
 ## Project structure
 
 ```
+electron/        Electron main process (desktop wrapper, spawns server/)
 server/          Express API — reads/writes data/, serves pasted images
 data/             tracker.json, plus one folder per subject: subject.json
                   and an assets/ folder (gitignored — personal data, not source)
@@ -116,7 +132,12 @@ backend:
 - Image blocks — paste or file-picker upload, saved as real files
 - Link blocks — YouTube URLs auto-detected and shown as a thumbnail
 
-Most recently, a **Tracker** home page was added at `/`, backed by its own
+A **Tracker** home page was added at `/`, backed by its own
 `data/tracker.json` document and the same save-on-every-change pattern as
 Study Ledger: focus timer with per-day totals, habit streaks, important
 dates, a same-day todo bucket, and a subject-grouped long-term task list.
+
+Most recently: a **daily diary** card was added to the Tracker, a **PDF
+block** was added alongside images as section content, and the whole app got
+an optional **Electron desktop wrapper** so it can run as a windowed app
+instead of a browser tab.
