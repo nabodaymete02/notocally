@@ -13,6 +13,7 @@ export function createEmptySubject({ title, description = '' }) {
     createdAt: ts,
     updatedAt: ts,
     chapters: [],
+    tags: [],
   }
 }
 
@@ -39,6 +40,9 @@ export function regenerateBlockIds(block) {
   const copy = { ...block, id: generateId() }
   if (block.type === 'definitions') {
     copy.items = (block.items ?? []).map((item) => ({ ...item }))
+  }
+  if (block.type === 'checklist') {
+    copy.items = (block.items ?? []).map((item) => ({ ...item, id: generateId() }))
   }
   if (block.type === 'flashcards') {
     copy.cards = (block.cards ?? []).map((card) => ({ ...card, id: generateId() }))
@@ -72,6 +76,8 @@ export function duplicateSubject(subject) {
     createdAt: ts,
     updatedAt: ts,
     chapters: subject.chapters.map(regenerateChapterIds),
+    tags: [...(subject.tags ?? [])],
+    memos: [...(subject.memos ?? [])],
   }
 }
 
@@ -85,6 +91,8 @@ export function buildImportedSubject(raw) {
     description: String(raw.description ?? ''),
     createdAt: ts,
     updatedAt: ts,
+    tags: (raw.tags ?? []).map(String),
+    memos: raw.memos ?? [],
     chapters: (raw.chapters ?? []).map((chapter) => ({
       id: generateId(),
       title: String(chapter.title ?? 'Untitled chapter'),

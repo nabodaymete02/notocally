@@ -8,6 +8,14 @@ async function request(url, options) {
   return res.json()
 }
 
+export const LIBRARY_CHANGED = 'noted:library-changed'
+
+async function mutate(url, options) {
+  const result = await request(url, options)
+  window.dispatchEvent(new Event(LIBRARY_CHANGED))
+  return result
+}
+
 export function listSubjects() {
   return request('/api/subjects')
 }
@@ -17,7 +25,7 @@ export function getSubject(id) {
 }
 
 export function createSubject(subject) {
-  return request('/api/subjects', {
+  return mutate('/api/subjects', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(subject),
@@ -25,7 +33,7 @@ export function createSubject(subject) {
 }
 
 export function saveSubject(subject) {
-  return request(`/api/subjects/${subject.id}`, {
+  return mutate(`/api/subjects/${subject.id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(subject),
@@ -33,7 +41,7 @@ export function saveSubject(subject) {
 }
 
 export function deleteSubject(id) {
-  return request(`/api/subjects/${id}`, { method: 'DELETE' })
+  return mutate(`/api/subjects/${id}`, { method: 'DELETE' })
 }
 
 export function getTracker() {
