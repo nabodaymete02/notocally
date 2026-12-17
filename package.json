@@ -3,14 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "main": "electron/main.cjs",
   "scripts": {
     "dev": "concurrently -k -n web,api -c blue,green \"vite\" \"npm run server\"",
-    "server": "node server/index.js",
-    "build": "vite build",
-    "preview": "vite preview",
-    "electron": "npm run build && electron .",
-    "dist": "npm run build && electron-builder"
+    "server": "node server/index.js"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -20,27 +15,10 @@
     "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^4.3.2",
     "concurrently": "^9.1.0",
-    "electron": "^33.4.11",
-    "electron-builder": "^25.1.8",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.2.2"
-  },
-  "build": {
-    "appId": "com.local.studyledger",
-    "productName": "Study Ledger",
-    "asar": false,
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist/**/*",
-      "server/**/*",
-      "electron/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": "nsis"
-    }
   }
 }

@@ -63,7 +63,6 @@ account, no cloud, no external server.
 - Express (a small local API under `server/`, reading/writing `data/`)
 - React Router
 - Plain CSS (no UI framework)
-- Electron (optional desktop wrapper — see below)
 
 ## Getting started
 
@@ -80,26 +79,12 @@ local server" message, the API half isn't up.
 Other scripts:
 
 ```bash
-npm run build     # production build of the frontend to dist/
-npm run preview   # preview the production build locally
 npm run server    # run just the API server on its own
-npm run electron  # build the frontend, then launch it in a desktop window
-npm run dist      # build an installable desktop app (electron-builder, Windows/NSIS)
 ```
-
-## Desktop app
-
-`npm run electron` builds the frontend and opens it in an Electron window,
-backed by the same Express server (spawned as a child process,
-`electron/main.cjs`). `npm run dist` packages that into an installer via
-electron-builder, output to `release/` (gitignored). The packaged app stores
-its data under the OS per-user app-data folder instead of the install
-directory, so it survives updates and doesn't need elevated permissions.
 
 ## Project structure
 
 ```
-electron/        Electron main process (desktop wrapper, spawns server/)
 server/          Express API — reads/writes data/, serves pasted images
 data/             tracker.json, plus one folder per subject: subject.json
                   and an assets/ folder (gitignored — personal data, not source)
@@ -137,7 +122,5 @@ A **Tracker** home page was added at `/`, backed by its own
 Study Ledger: focus timer with per-day totals, habit streaks, important
 dates, a same-day todo bucket, and a subject-grouped long-term task list.
 
-Most recently: a **daily diary** card was added to the Tracker, a **PDF
-block** was added alongside images as section content, and the whole app got
-an optional **Electron desktop wrapper** so it can run as a windowed app
-instead of a browser tab.
+Most recently: a **daily diary** card was added to the Tracker, and a **PDF
+block** was added alongside images as section content.
