@@ -1,0 +1,19 @@
+/* Tailwind without Preflight: the hand-written component CSS relies on a few
+   browser defaults, so only the theme and utilities are pulled in. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme inline {
+  --color-side: var(--side);
+  --color-sheet: var(--paper);
+  --color-card: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--accent-soft);
+  --color-pen: var(--pen);
+  --font-serif: var(--display);
+  --font-ui: var(--sans);
+  --font-hand: var(--hand);
+}
