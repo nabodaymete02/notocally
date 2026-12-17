@@ -21,8 +21,8 @@ A landing page for the project lives in [`landing/index.html`](landing/index.htm
 You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
-git clone https://github.com/nabodaymete02/study-ledger.git
-cd study-ledger
+git clone https://github.com/nabodaymete02/notocally.git
+cd notocally
 npm install --legacy-peer-deps
 npm run dev
 ```
