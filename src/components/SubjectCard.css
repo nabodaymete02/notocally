@@ -1,18 +1,28 @@
 .subject-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 1px 3px var(--shadow);
+  padding: 18px 18px 14px 30px;
+  background: color-mix(in srgb, var(--spine, var(--muted)) 10%, var(--surface));
+  border: 0;
+  border-radius: 3px 10px 10px 3px;
+  box-shadow: inset 12px 0 0 var(--spine, var(--muted)), var(--paper-lift);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .subject-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--shadow);
+  transform: translateY(-2px) rotate(-0.4deg);
+  box-shadow: inset 12px 0 0 var(--spine, var(--muted)), var(--paper-lift-strong);
+}
+
+.subject-card::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 5px;
+  border-left: 1.5px dashed rgba(255, 255, 255, 0.7);
 }
 
 .subject-card-link {
@@ -24,8 +34,13 @@
 }
 
 .subject-card h2 {
+  align-self: flex-start;
   margin: 0;
-  font-size: 1.25rem;
+  padding: 2px 10px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  border-radius: 2px;
+  font-size: 1.3rem;
 }
 
 .subject-card-desc {

@@ -6,6 +6,8 @@ import FlashcardsView from './blocks/FlashcardsView.jsx'
 import ImageView from './blocks/ImageView.jsx'
 import PdfView from './blocks/PdfView.jsx'
 import LinkView from './blocks/LinkView.jsx'
+import QuoteView from './blocks/QuoteView.jsx'
+import ChecklistView from './blocks/ChecklistView.jsx'
 
 const VIEW_COMPONENTS = {
   paragraph: ParagraphView,
@@ -16,10 +18,12 @@ const VIEW_COMPONENTS = {
   image: ImageView,
   pdf: PdfView,
   link: LinkView,
+  quote: QuoteView,
+  checklist: ChecklistView,
 }
 
-export default function BlockView({ block }) {
+export default function BlockView({ block, onChange }) {
   const Content = VIEW_COMPONENTS[block.type]
   if (!Content) return null
-  return <Content block={block} />
+  return <Content block={block} onChange={onChange} />
 }

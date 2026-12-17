@@ -6,20 +6,21 @@
 
 .longterm-add-form input,
 .longterm-add-form textarea {
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--surface2);
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 1.5px dashed var(--muted);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
-  font-family: var(--sans);
-  font-size: 0.9rem;
+  font-family: inherit;
+  font-size: 0.95rem;
   resize: vertical;
 }
 
 .longterm-add-form input:focus,
 .longterm-add-form textarea:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: none;
+  border-bottom: 1.5px solid var(--pen);
 }
 
 .longterm-add-row {
@@ -43,10 +44,13 @@
 }
 
 .longterm-group h3 {
+  display: inline-block;
   margin: 0 0 8px;
-  font-size: 0.95rem;
-  font-family: var(--sans);
-  color: var(--accent-ink);
+  padding: 0 4px;
+  font-family: var(--hand);
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: linear-gradient(transparent 58%, var(--highlight) 58%);
 }
 
 .longterm-list {
@@ -60,7 +64,7 @@
 
 .longterm-item {
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px dashed var(--line);
 }
 
 .longterm-item:last-child {
@@ -73,11 +77,6 @@
   align-items: flex-start;
   gap: 8px;
   cursor: pointer;
-}
-
-.longterm-check input {
-  margin-top: 3px;
-  accent-color: var(--accent);
 }
 
 .longterm-text {
@@ -98,18 +97,8 @@
   margin-top: 2px;
 }
 
-.longterm-deadline {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  border-radius: 2px;
-  padding: 1px 8px;
-}
-
 .longterm-deadline.is-past {
   color: var(--flag);
-  background: var(--flag-soft);
 }
 
 .longterm-delete {
@@ -122,4 +111,8 @@
   margin: 4px 0 0 24px;
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.longterm-check input {
+  margin-top: 2px;
 }

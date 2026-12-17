@@ -30,7 +30,7 @@ export default function DailyBucket({ todos, onAdd, onPop, onRestore, onRemove, 
   const doneToday = todos.done
 
   return (
-    <section className="tracker-card daily-bucket">
+    <section className="tracker-card daily-bucket" id="bucket">
       <div className="tracker-card-header">
         <h2>Today&rsquo;s bucket</h2>
         {stack.length > 0 && <span className="bucket-count">{stack.length} open</span>}

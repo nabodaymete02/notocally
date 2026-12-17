@@ -1,30 +1,9 @@
-.subject-view {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 24px 96px;
-}
-
-.subject-view-masthead {
-  padding: 56px 0 22px;
-  border-bottom: 1px solid var(--line);
-}
-
-.subject-view-masthead .back-link {
-  display: inline-block;
-  margin-bottom: 20px;
-}
-
-.subject-view h1 {
-  font-size: clamp(32px, 6vw, 48px);
-  line-height: 1.05;
-  margin: 0 0 12px;
-}
-
 .subject-view-lede {
-  font-size: clamp(15px, 2vw, 17px);
-  color: var(--muted);
+  margin: 0 0 12px;
   max-width: 62ch;
-  margin: 0;
+  font-family: var(--display);
+  font-size: 1.1rem;
+  color: var(--muted);
 }
 
 .subject-view-tracker {
@@ -35,16 +14,16 @@
   align-items: center;
   gap: 14px;
   padding: 14px 0;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  border-bottom: 1.5px dashed var(--line);
   flex-wrap: wrap;
 }
 
 .subject-view-tracker-count {
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  color: var(--muted);
   white-space: nowrap;
+  font-family: var(--hand);
+  font-size: 1rem;
+  color: var(--muted);
 }
 
 .subject-view-tracker-count b {
@@ -69,43 +48,33 @@
 
 .view-chapter {
   margin-top: 44px;
+  scroll-margin-top: 68px;
 }
 
 .view-chapter-title {
-  font-size: clamp(20px, 3vw, 26px);
   margin: 0 0 4px;
+  font-size: clamp(22px, 3.2vw, 30px);
 }
 
 .view-chapter-index {
   display: block;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  font-family: var(--hand);
+  font-size: 1rem;
+  color: var(--pen);
 }
 
 .view-section {
   margin-top: 32px;
+  padding-left: 18px;
   scroll-margin-top: 68px;
 }
 
 .view-section-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
-}
-
-.view-section-tab {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  padding: 2px 9px;
-  border-radius: 2px;
+  margin-bottom: 10px;
 }
 
 .view-section-head h3 {
@@ -125,18 +94,9 @@
 .view-reviewed-check {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 11px 15px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 3px;
+  gap: 10px;
+  padding: 4px 0;
   cursor: pointer;
-  max-width: 66ch;
-}
-
-.view-reviewed-check:has(input:checked) {
-  border-color: var(--good);
-  background: var(--good-soft);
 }
 
 .view-reviewed-check input {
@@ -147,34 +107,25 @@
 }
 
 .view-reviewed-box {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--muted);
-  border-radius: 2px;
-  background: var(--surface2);
+  flex: none;
   display: grid;
   place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--muted);
+  border-radius: 5px 3px 6px 4px;
 }
 
 .view-reviewed-box::after {
-  content: '';
-  width: 8px;
-  height: 5px;
-  border-left: 2px solid var(--surface2);
-  border-bottom: 2px solid var(--surface2);
-  transform: rotate(-45deg) scale(0.5);
   opacity: 0;
 }
 
 .view-reviewed-check input:checked + .view-reviewed-box {
-  background: var(--good);
-  border-color: var(--good);
+  border-color: var(--ink);
 }
 
 .view-reviewed-check input:checked + .view-reviewed-box::after {
   opacity: 1;
-  transform: rotate(-45deg) scale(1);
 }
 
 .view-reviewed-check input:focus-visible + .view-reviewed-box {
@@ -183,8 +134,8 @@
 }
 
 .view-reviewed-label {
-  font-size: 13.5px;
-  font-weight: 600;
+  font-family: var(--hand);
+  font-size: 1rem;
   color: var(--muted);
 }
 
@@ -198,9 +149,9 @@
 }
 
 .view-divider {
-  border: none;
-  border-top: 1px solid var(--line);
   margin: 0 0 16px;
+  border: 0;
+  border-top: 1.5px dashed var(--line);
 }
 
 .view-paragraph {
@@ -210,30 +161,23 @@
 }
 
 .view-rows {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 3px;
   margin: 0 0 16px;
 }
 
 .view-row {
   display: flex;
   gap: 16px;
-  padding: 11px 16px;
-  border-top: 1px solid var(--line);
   align-items: baseline;
-}
-
-.view-row:first-child {
-  border-top: 0;
+  padding: 7px 4px;
+  border-bottom: 1.5px dotted var(--line);
 }
 
 .view-row b {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--accent-ink);
   flex: 0 0 168px;
+  font-family: var(--hand);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--pen);
 }
 
 .view-row span {
@@ -242,12 +186,15 @@
 }
 
 .view-callout {
-  border-left: 3px solid var(--accent);
-  background: var(--surface);
-  padding: 14px 17px;
-  margin: 0 0 15px;
-  max-width: 66ch;
-  border-radius: 0 3px 3px 0;
+  position: relative;
+  max-width: 62ch;
+  margin: 22px 0 18px;
+  padding: 18px 18px 14px;
+  background: var(--sticky);
+  color: var(--ink);
+  border: 0;
+  border-radius: 2px 2px 16px 2px;
+  box-shadow: 0 1px 1px var(--shadow), 0 12px 18px -12px var(--shadow);
 }
 
 .view-callout p {
@@ -256,18 +203,15 @@
 }
 
 .view-callout-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 600;
-  margin: 0 0 7px !important;
-  color: var(--accent-ink);
+  font-family: var(--hand);
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--sticky-ink);
+  margin: 0 0 4px !important;
 }
 
 .view-callout-flag {
-  border-left-color: var(--flag);
-  background: var(--flag-soft);
+  background: var(--sticky-pink);
 }
 
 .view-callout-flag .view-callout-label {
@@ -275,8 +219,7 @@
 }
 
 .view-callout-task {
-  border-left-color: var(--good);
-  background: var(--good-soft);
+  background: var(--sticky-green);
 }
 
 .view-callout-task .view-callout-label {
@@ -285,15 +228,18 @@
 
 .view-ref {
   position: relative;
-  background: var(--ink);
-  color: var(--paper);
+  margin: 0 0 15px;
+  padding: 14px 90px 14px 16px;
   font-family: var(--mono);
   font-size: 13px;
   line-height: 1.7;
-  padding: 14px 90px 14px 16px;
-  margin: 0 0 15px;
-  border-radius: 3px;
   overflow-x: auto;
+  background-color: var(--surface2);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
 }
 
 .view-ref pre {
@@ -312,23 +258,20 @@
   position: absolute;
   top: 9px;
   right: 9px;
-  background: transparent;
-  color: var(--paper);
-  opacity: 0.55;
-  border: 1px solid var(--muted);
+  padding: 2px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px 6px 3px 5px;
+  color: var(--pen);
   font-family: var(--mono);
   font-size: 10px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 4px 9px;
+  transform: rotate(-3deg);
   cursor: pointer;
-  border-radius: 2px;
 }
 
 .view-ref-copy:hover {
-  opacity: 1;
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--highlight);
 }
 
 .view-cards {
@@ -336,32 +279,31 @@
 }
 
 .view-card {
-  border: 1px solid var(--line);
+  margin: 0 0 16px;
   background: var(--surface);
+  border: 0;
   border-radius: 3px;
-  margin: 0 0 12px;
+  box-shadow: var(--paper-lift);
 }
 
 .view-card-q {
-  padding: 14px 17px;
+  padding: 14px 18px 10px;
+  border-bottom: 2px solid var(--margin-rule);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .view-card details {
-  border-top: 1px dashed var(--line);
+  border: 0;
 }
 
 .view-card summary {
-  cursor: pointer;
-  padding: 11px 17px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-  font-weight: 600;
+  padding: 6px 18px;
+  color: var(--pen);
+  font-family: var(--hand);
+  font-size: 0.95rem;
   list-style: none;
+  cursor: pointer;
 }
 
 .view-card summary::-webkit-details-marker {
@@ -377,30 +319,37 @@
 }
 
 .view-card-a {
-  padding: 2px 17px 15px;
+  padding: 0 18px 12px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px);
+  line-height: 28px;
   font-size: 14.5px;
-  background: var(--accent-soft);
 }
 
 .view-card-a p {
   margin: 0;
-  color: var(--accent-ink);
+  color: var(--ink);
 }
 
 .view-image {
-  margin: 0 0 16px;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 26px 0 18px;
+  padding: 10px 10px 8px;
+  background: var(--surface);
+  box-shadow: var(--paper-lift);
+  transform: rotate(-0.6deg);
 }
 
 .view-image img {
+  display: block;
   max-width: 100%;
-  border-radius: 6px;
-  border: 1px solid var(--line);
 }
 
 .view-image figcaption {
-  margin-top: 6px;
-  font-size: 0.85rem;
-  color: var(--muted);
+  margin-top: 8px;
+  font-family: var(--hand);
+  text-align: center;
 }
 
 .view-pdf {
@@ -411,9 +360,10 @@
   width: 100%;
   height: 75vh;
   min-height: 360px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
   background: var(--surface);
+  border: 0;
+  border-radius: 3px;
+  box-shadow: var(--paper-lift);
 }
 
 .view-pdf-footer {
@@ -442,17 +392,18 @@
   align-items: center;
   gap: 10px;
   margin: 0 0 15px;
+  padding: 7px 14px;
+  color: var(--pen);
+  font-weight: 700;
   text-decoration: none;
-  color: var(--accent-ink);
-  font-weight: 600;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 8px 14px;
-  background: var(--surface);
+  background: transparent;
+  border: 1.5px solid var(--line);
+  border-radius: var(--wobble);
 }
 
 .view-link:hover {
-  border-color: var(--accent);
+  border-color: var(--pen);
+  background: var(--highlight);
 }
 
 .view-link-youtube {
@@ -546,14 +497,6 @@
 }
 
 @media (max-width: 640px) {
-  .subject-view {
-    padding: 0 16px 72px;
-  }
-
-  .subject-view-masthead {
-    padding: 40px 0 18px;
-  }
-
   .view-row {
     flex-wrap: wrap;
     gap: 3px;

@@ -1,9 +1,3 @@
-.tracker-page {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 56px 24px 96px;
-}
-
 .tracker-header {
   display: flex;
   align-items: flex-end;
@@ -14,33 +8,10 @@
 }
 
 .tracker-eyebrow {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-  font-weight: 600;
-  margin: 0 0 14px;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.tracker-eyebrow span {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  padding: 3px 8px;
-  border-radius: 2px;
-}
-
-.tracker-header h1 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: clamp(32px, 6vw, 52px);
-  line-height: 0.95;
-  letter-spacing: -0.01em;
+  margin: 0 0 2px;
+  font-family: var(--hand);
+  font-size: 1rem;
+  color: var(--pen);
 }
 
 .tracker-grid {
@@ -51,7 +22,7 @@
     'dates bucket'
     'longterm longterm'
     'diary diary';
-  gap: 20px;
+  gap: 30px 24px;
   align-items: start;
 }
 
@@ -74,10 +45,7 @@
   grid-area: diary;
 }
 
-@media (max-width: 760px) {
-  .tracker-page {
-    padding: 40px 16px 72px;
-  }
+@container (max-width: 700px) {
   .tracker-grid {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -91,24 +59,22 @@
 }
 
 .tracker-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 22px 24px;
+  padding: 22px 22px 20px;
+  scroll-margin-top: 24px;
+  font-family: var(--hand);
   background: var(--surface);
-  border: 1px solid var(--ink);
-  border-left: 4px solid var(--accent);
-  border-radius: 2px;
-  box-shadow: 3px 3px 0 var(--shadow);
+  border: 0;
+  border-radius: 3px;
+  box-shadow: var(--paper-lift);
 }
 
 .tracker-card h2 {
   margin: 0;
-  font-family: var(--display);
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 1.05rem;
-  letter-spacing: 0.01em;
+  font-size: 1.35rem;
 }
 
 .tracker-card-header {
@@ -116,12 +82,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed var(--line);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--margin-rule);
 }
 
 .tracker-empty {
-  color: var(--muted);
-  font-size: 0.88rem;
   margin: 4px 0;
+  font-family: var(--hand);
+  color: var(--muted);
 }
+

@@ -6,18 +6,19 @@
 
 .inline-add-form input {
   flex: 1;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface2);
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 1.5px dashed var(--muted);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
-  font-family: var(--sans);
+  font-family: inherit;
   font-size: 0.95rem;
 }
 
 .inline-add-form input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: none;
+  border-bottom: 1.5px solid var(--pen);
 }
 
 .inline-add-form-actions {

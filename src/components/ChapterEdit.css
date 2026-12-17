@@ -1,9 +1,11 @@
 .chapter-edit {
-  padding: 20px;
-  margin-bottom: 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  position: relative;
+  padding: 26px 22px 20px;
+  margin-bottom: 32px;
+  background: var(--surface2);
+  border: 0;
+  border-radius: 3px;
+  box-shadow: var(--paper-lift);
 }
 
 .chapter-edit-header {
@@ -11,15 +13,6 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
-}
-
-.chapter-edit-index {
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  padding: 2px 8px;
-  border-radius: 4px;
 }
 
 .chapter-edit-title {
@@ -35,14 +28,14 @@
 
 .chapter-edit-title-input {
   flex: 1;
-  padding: 4px 8px;
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  background: var(--surface2);
-  color: var(--ink);
   font-family: var(--display);
   font-size: 1.4rem;
-  font-weight: 600;
+  outline: none;
+  border-bottom: 1.5px solid var(--pen);
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
 }
 
 .chapter-edit-empty {
@@ -57,5 +50,6 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
 }
+

@@ -25,6 +25,9 @@ export default function SubjectCard({ subject, onDuplicate, onDelete }) {
               ? `${chapterCount} chapter${chapterCount === 1 ? '' : 's'}, no sections yet`
               : `${progress.reviewed}/${progress.total} reviewed`}
         </span>
+        {subject.tags?.length > 0 && (
+          <span className="subject-card-meta">{subject.tags.map((t) => `#${t}`).join(' ')}</span>
+        )}
         <ProgressBar pct={progress.pct} />
       </Link>
       <div className="subject-card-actions">

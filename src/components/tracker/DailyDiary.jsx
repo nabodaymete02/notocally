@@ -48,7 +48,7 @@ export default function DailyDiary({ diary, onSave }) {
   }
 
   return (
-    <section className="tracker-card daily-diary">
+    <section className="tracker-card daily-diary" id="journal">
       <div className="tracker-card-header">
         <h2>Daily diary</h2>
         <button

@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import {
-  getSubject,
-  saveSubject,
   createChapter,
   renameChapter,
   deleteChapter,
@@ -20,56 +18,74 @@ import {
 import ChapterEdit from './ChapterEdit.jsx'
 import InlineAddForm from './InlineAddForm.jsx'
 import ProgressBar from './ProgressBar.jsx'
+import TagEditor from './TagEditor.jsx'
+import FormatToolbar from './FormatToolbar.jsx'
+import PageShell from './shell/PageShell.jsx'
+import Outline, { subjectOutline } from './shell/Outline.jsx'
+import Connections from './shell/Connections.jsx'
+import AudioMemo from './shell/AudioMemo.jsx'
+import { useSubject } from '../hooks/useSubject.js'
 import './SubjectEdit.css'
 
 export default function SubjectEdit() {
   const { subjectId } = useParams()
-  const [subject, setSubject] = useState(null)
-  const [loadError, setLoadError] = useState(null)
+  const { subject, loadError, update } = useSubject(subjectId)
   const [isAddingChapter, setIsAddingChapter] = useState(false)
+  const [menuSectionId, setMenuSectionId] = useState(null)
+  const activeSectionId = useRef(null)
+  const { state } = useLocation()
+  const openMenuOnLoad = useRef(Boolean(state?.slash))
+
+  // "/" opens the component menu for the last section touched (else the first).
+  function openSlashMenu() {
+    const ids = subject?.chapters.flatMap((c) => c.sections.map((s) => s.id)) ?? []
+    const target = ids.includes(activeSectionId.current) ? activeSectionId.current : ids[0]
+    if (target) setMenuSectionId(target)
+  }
 
   useEffect(() => {
-    getSubject(subjectId)
-      .then(setSubject)
-      .catch((err) => setLoadError(err.message))
-  }, [subjectId])
+    function handleKeyDown(e) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey) return
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return
+      e.preventDefault()
+      openSlashMenu()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  })
 
-  function commit(next) {
-    setSubject(next)
-    saveSubject(next).catch((err) => window.alert(`Save failed: ${err.message}`))
-  }
+  useEffect(() => {
+    if (subject && openMenuOnLoad.current) {
+      openMenuOnLoad.current = false
+      openSlashMenu()
+    }
+  })
 
-  if (loadError) {
-    return (
-      <main className="subject-edit">
-        <Link to="/subjects" className="back-link">
-          &larr; Dashboard
-        </Link>
-        <p className="subject-edit-error">Couldn&rsquo;t load this subject ({loadError}).</p>
-      </main>
-    )
-  }
+  const allNotes = { label: 'All Notes', to: '/subjects' }
 
   if (!subject) {
     return (
-      <main className="subject-edit">
-        <p className="dashboard-empty">Loading…</p>
-      </main>
+      <PageShell hand crumbs={[allNotes]}>
+        {loadError ? (
+          <p className="subject-edit-error">Couldn&rsquo;t load this subject ({loadError}).</p>
+        ) : (
+          <p className="dashboard-empty">Loading…</p>
+        )}
+      </PageShell>
     )
   }
 
   function handleAddChapter(title) {
-    const { subject: next } = createChapter(subject, { title })
-    commit(next)
+    update((s) => createChapter(s, { title }).subject)
     setIsAddingChapter(false)
   }
 
   function handleRenameChapter(chapterId, title) {
-    commit(renameChapter(subject, chapterId, title))
+    update((s) => renameChapter(s, chapterId, title))
   }
 
   function handleDeleteChapter(chapterId) {
-    commit(deleteChapter(subject, chapterId))
+    update((s) => deleteChapter(s, chapterId))
   }
 
   function handleMoveChapter(chapterId, direction) {
@@ -80,20 +96,19 @@ export default function SubjectEdit() {
     const temp = ids[index]
     ids[index] = ids[targetIndex]
     ids[targetIndex] = temp
-    commit(reorderChapters(subject, ids))
+    update((s) => reorderChapters(s, ids))
   }
 
   function handleAddSection(chapterId, title) {
-    const { subject: next } = createSection(subject, chapterId, { title })
-    commit(next)
+    update((s) => createSection(s, chapterId, { title }).subject)
   }
 
   function handleRenameSection(chapterId, sectionId, title) {
-    commit(updateSection(subject, chapterId, sectionId, { title }))
+    update((s) => updateSection(s, chapterId, sectionId, { title }))
   }
 
   function handleDeleteSection(chapterId, sectionId) {
-    commit(deleteSection(subject, chapterId, sectionId))
+    update((s) => deleteSection(s, chapterId, sectionId))
   }
 
   function handleMoveSection(chapterId, sectionId, direction) {
@@ -105,21 +120,25 @@ export default function SubjectEdit() {
     const temp = ids[index]
     ids[index] = ids[targetIndex]
     ids[targetIndex] = temp
-    commit(reorderSections(subject, chapterId, ids))
+    update((s) => reorderSections(s, chapterId, ids))
   }
 
   function handleAddBlock(chapterId, sectionId, block) {
-    const { subject: next, block: created } = addBlock(subject, chapterId, sectionId, block)
-    commit(next)
+    let created
+    update((s) => {
+      const result = addBlock(s, chapterId, sectionId, block)
+      created = result.block
+      return result.subject
+    })
     return created
   }
 
   function handleUpdateBlock(chapterId, sectionId, blockId, patch) {
-    commit(updateBlock(subject, chapterId, sectionId, blockId, patch))
+    update((s) => updateBlock(s, chapterId, sectionId, blockId, patch))
   }
 
   function handleDeleteBlock(chapterId, sectionId, blockId) {
-    commit(deleteBlock(subject, chapterId, sectionId, blockId))
+    update((s) => deleteBlock(s, chapterId, sectionId, blockId))
   }
 
   function handleMoveBlock(chapterId, sectionId, blockId, direction) {
@@ -132,33 +151,32 @@ export default function SubjectEdit() {
     const temp = ids[index]
     ids[index] = ids[targetIndex]
     ids[targetIndex] = temp
-    commit(reorderBlocks(subject, chapterId, sectionId, ids))
+    update((s) => reorderBlocks(s, chapterId, sectionId, ids))
   }
 
   const progress = getSubjectProgress(subject)
 
   return (
-    <main className="subject-edit">
-      <div className="subject-edit-topbar">
-        <Link to="/subjects" className="back-link">
-          &larr; Dashboard
-        </Link>
-        <Link to={`/subject/${subject.id}`} className="btn-ghost">
+    <PageShell hand
+      crumbs={[allNotes, { label: subject.title, to: `/subject/${subject.id}` }, { label: 'Editing' }]}
+      actions={
+        <Link to={`/subject/${subject.id}`} className="btn-accent">
           View
         </Link>
-      </div>
-
-      <h1>{subject.title}</h1>
+      }
+      panel={
+        <>
+          <Outline items={subjectOutline(subject)} />
+          <Connections subject={subject} />
+          <AudioMemo subject={subject} update={update} />
+        </>
+      }
+    >
+    <div className="subject-edit">
+      <h1 className="page-title">{subject.title}</h1>
       {subject.description && <p className="subject-edit-desc">{subject.description}</p>}
-
-      {progress.total > 0 && (
-        <div className="subject-edit-tracker">
-          <span className="subject-edit-tracker-count">
-            <b>{progress.reviewed}</b> / {progress.total} sections reviewed
-          </span>
-          <ProgressBar pct={progress.pct} />
-        </div>
-      )}
+      <TagEditor tags={subject.tags} onChange={(tags) => update((s) => ({ ...s, tags }))} />
+      <FormatToolbar />
 
       {subject.chapters.length === 0 ? (
         <p className="subject-edit-empty">No chapters yet.</p>
@@ -171,6 +189,9 @@ export default function SubjectEdit() {
             isFirst={index === 0}
             isLast={index === subject.chapters.length - 1}
             subjectId={subject.id}
+            menuSectionId={menuSectionId}
+            onMenuChange={setMenuSectionId}
+            onActivateSection={(id) => (activeSectionId.current = id)}
             onRename={(title) => handleRenameChapter(chapter.id, title)}
             onDelete={() => handleDeleteChapter(chapter.id)}
             onMoveUp={() => handleMoveChapter(chapter.id, -1)}
@@ -204,6 +225,7 @@ export default function SubjectEdit() {
           + Add chapter
         </button>
       )}
-    </main>
+    </div>
+    </PageShell>
   )
 }

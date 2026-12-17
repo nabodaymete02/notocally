@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RichText from '../RichText.jsx'
 
 export default function ParagraphBlock({ block, onChange, autoFocus }) {
   const [isEditing, setIsEditing] = useState(Boolean(autoFocus))
@@ -21,6 +22,7 @@ export default function ParagraphBlock({ block, onChange, autoFocus }) {
     return (
       <textarea
         className="paragraph-block-input"
+        data-format
         value={text}
         autoFocus
         rows={3}
@@ -33,7 +35,7 @@ export default function ParagraphBlock({ block, onChange, autoFocus }) {
 
   return (
     <p className="paragraph-block-text" onClick={() => setIsEditing(true)}>
-      {block.text || <span className="block-placeholder">Empty paragraph — click to write.</span>}
+      {block.text ? <RichText text={block.text} /> : <span className="block-placeholder">Empty paragraph — click to write.</span>}
     </p>
   )
 }

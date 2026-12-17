@@ -1,13 +1,3 @@
-.bucket-count {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  border-radius: 2px;
-  padding: 1px 8px;
-  white-space: nowrap;
-}
-
 .bucket-add-form {
   display: flex;
   gap: 8px;
@@ -15,18 +5,19 @@
 
 .bucket-add-form input {
   flex: 1;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--surface2);
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 1.5px dashed var(--muted);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
-  font-family: var(--sans);
-  font-size: 0.9rem;
+  font-family: inherit;
+  font-size: 0.95rem;
 }
 
 .bucket-add-form input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: none;
+  border-bottom: 1.5px solid var(--pen);
 }
 
 .bucket-list {
@@ -42,7 +33,7 @@
   align-items: center;
   gap: 8px;
   padding: 9px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px dashed var(--line);
   max-height: 120px;
   overflow: hidden;
   opacity: 1;
@@ -129,8 +120,8 @@
 }
 
 .bucket-done {
-  border-top: 1px solid var(--line);
   padding-top: 12px;
+  border-top: 2px solid var(--margin-rule);
 }
 
 .bucket-done-header {
@@ -143,11 +134,9 @@
 
 .bucket-done h3 {
   margin: 0;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--hand);
+  font-size: 1rem;
   color: var(--muted);
-  font-family: var(--sans);
 }
 
 .bucket-done-clear {

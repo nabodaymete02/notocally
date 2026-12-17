@@ -31,7 +31,7 @@ export default function LongTermTasks({ tasks, onAdd, onToggle, onDelete }) {
   const groups = groupLongTermTasks(tasks)
 
   return (
-    <section className="tracker-card long-term-tasks">
+    <section className="tracker-card long-term-tasks" id="reading">
       <div className="tracker-card-header">
         <h2>Reading &amp; long-term list</h2>
         <button

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RichText from '../RichText.jsx'
 
 const LABELS = { note: 'Note', flag: 'Flag', task: 'Task' }
 
@@ -25,6 +26,7 @@ export default function CalloutBlock({ block, onChange, autoFocus }) {
       {isEditing ? (
         <textarea
           className="callout-input"
+          data-format
           value={text}
           autoFocus
           rows={2}
@@ -34,7 +36,7 @@ export default function CalloutBlock({ block, onChange, autoFocus }) {
         />
       ) : (
         <p className="callout-text" onClick={() => setIsEditing(true)}>
-          {block.text || <span className="block-placeholder">Click to write.</span>}
+          {block.text ? <RichText text={block.text} /> : <span className="block-placeholder">Click to write.</span>}
         </p>
       )}
     </div>

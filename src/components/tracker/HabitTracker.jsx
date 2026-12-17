@@ -25,7 +25,7 @@ export default function HabitTracker({ habits, onToggleDay, onAddHabit, onDelete
   }
 
   return (
-    <section className="tracker-card habit-tracker">
+    <section className="tracker-card habit-tracker" id="habits">
       <div className="tracker-card-header">
         <h2>Habits</h2>
         <button

@@ -5,7 +5,8 @@
 }
 
 .focus-timer-today {
-  font-size: 0.8rem;
+  font-family: var(--hand);
+  font-size: 0.95rem;
   color: var(--muted);
 }
 
@@ -37,23 +38,24 @@
 }
 
 .focus-timer-display.is-running {
-  color: var(--accent);
+  color: var(--pen);
 }
 
 .focus-timer-label {
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--surface2);
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 1.5px dashed var(--muted);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
-  font-family: var(--sans);
-  font-size: 0.9rem;
+  font-family: inherit;
+  font-size: 0.95rem;
 }
 
 .focus-timer-label:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: none;
+  border-bottom: 1.5px solid var(--pen);
 }
 
 .focus-timer-row {
@@ -71,25 +73,25 @@
 }
 
 .focus-timer-pill {
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
+  padding: 2px 10px;
+  border: 1.5px solid transparent;
+  border-radius: var(--wobble);
   background: transparent;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-family: var(--hand);
+  font-size: 0.95rem;
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .focus-timer-pill:hover:not(:disabled) {
   color: var(--ink);
-  border-color: var(--muted);
+  border-color: var(--line);
 }
 
 .focus-timer-pill.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--highlight);
+  color: var(--ink);
 }
 
 .focus-timer-pill:disabled {

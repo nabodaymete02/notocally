@@ -169,7 +169,7 @@ export default function FocusTimer({ sessions, onLogSession }) {
   const todayMin = todaysFocusMinutes(sessions)
 
   return (
-    <section className="tracker-card focus-timer">
+    <section className="tracker-card focus-timer" id="focus">
       <div className="tracker-card-header">
         <h2>Focus session</h2>
         <div className="focus-timer-header-right">

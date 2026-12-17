@@ -21,6 +21,9 @@ export default function ChapterEdit({
   onUpdateBlock,
   onDeleteBlock,
   onMoveBlock,
+  menuSectionId,
+  onMenuChange,
+  onActivateSection,
 }) {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [title, setTitle] = useState(chapter.title)
@@ -60,7 +63,7 @@ export default function ChapterEdit({
   const sections = chapter.sections
 
   return (
-    <section className="chapter-edit">
+    <section className="chapter-edit" id={`ch-${chapter.id}`}>
       <div className="chapter-edit-header">
         <span className="chapter-edit-index">{index + 1}</span>
 
@@ -124,6 +127,9 @@ export default function ChapterEdit({
               isFirst={i === 0}
               isLast={i === sections.length - 1}
               subjectId={subjectId}
+              isMenuOpen={menuSectionId === section.id}
+              onMenuChange={(open) => onMenuChange(open ? section.id : null)}
+              onActivate={() => onActivateSection(section.id)}
               onRename={(title) => onRenameSection(section.id, title)}
               onDelete={() => onDeleteSection(section.id)}
               onMoveUp={() => onMoveSection(section.id, -1)}

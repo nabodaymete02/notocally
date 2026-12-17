@@ -19,7 +19,7 @@ export default function ImportantDates({ dates, onAdd, onDelete }) {
   const sorted = sortedImportantDates(dates)
 
   return (
-    <section className="tracker-card important-dates">
+    <section className="tracker-card important-dates" id="dates">
       <div className="tracker-card-header">
         <h2>Important dates</h2>
         <button

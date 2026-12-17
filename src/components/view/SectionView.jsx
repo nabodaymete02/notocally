@@ -1,16 +1,16 @@
 import { Link } from 'react-router-dom'
 import BlockView from './BlockView.jsx'
 
-export default function SectionView({ section, index, onToggleReviewed, revisionHref }) {
+export default function SectionView({ section, index, onToggleReviewed, onUpdateBlock, revisionHref }) {
   return (
-    <section className="view-section">
+    <section className="view-section" id={`sec-${section.id}`}>
       <div className="view-section-head">
         <span className="view-section-tab">{String(index + 1).padStart(2, '0')}</span>
         <h3>{section.title}</h3>
       </div>
       <hr className="view-divider" />
       {section.blocks.map((block) => (
-        <BlockView key={block.id} block={block} />
+        <BlockView key={block.id} block={block} onChange={(patch) => onUpdateBlock(block.id, patch)} />
       ))}
 
       <div className="view-section-footer">

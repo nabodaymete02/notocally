@@ -17,6 +17,9 @@ export default function SectionCard({
   onDeleteBlock,
   onMoveBlock,
   subjectId,
+  isMenuOpen,
+  onMenuChange,
+  onActivate,
 }) {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [title, setTitle] = useState(section.title)
@@ -54,7 +57,7 @@ export default function SectionCard({
   const blocks = section.blocks
 
   return (
-    <li className="section-card">
+    <li className="section-card" id={`sec-${section.id}`} onFocus={onActivate} onMouseDown={onActivate}>
       <div className="section-card-header">
         <span className="section-row-index">{index + 1}</span>
 
@@ -125,7 +128,7 @@ export default function SectionCard({
         </div>
       )}
 
-      <AddBlockToolbar onAdd={handleAddBlock} />
+      <AddBlockToolbar isOpen={isMenuOpen} onOpenChange={onMenuChange} onAdd={handleAddBlock} />
     </li>
   )
 }

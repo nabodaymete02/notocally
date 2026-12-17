@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import SubjectCard from './SubjectCard.jsx'
 import NewSubjectForm from './NewSubjectForm.jsx'
 import {
@@ -10,29 +10,24 @@ import {
   duplicateSubject,
   buildImportedSubject,
 } from '../data/index.js'
+import PageShell from './shell/PageShell.jsx'
+import Outline from './shell/Outline.jsx'
+import { notebookColor } from './icons.jsx'
 import './Dashboard.css'
-
-function filterSubjects(subjects, query) {
-  const q = query.trim().toLowerCase()
-  if (!q) return subjects
-  return subjects.filter((subject) => {
-    if (subject.title.toLowerCase().includes(q)) return true
-    if (subject.description.toLowerCase().includes(q)) return true
-    return subject.chapters.some(
-      (chapter) =>
-        chapter.title.toLowerCase().includes(q) ||
-        chapter.sections.some((section) => section.title.toLowerCase().includes(q)),
-    )
-  })
-}
 
 export default function Dashboard() {
   const navigate = useNavigate()
   const [subjects, setSubjects] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const [isCreating, setIsCreating] = useState(false)
-  const [query, setQuery] = useState('')
-  const searchRef = useRef(null)
+  const location = useLocation()
+  const [params] = useSearchParams()
+  const activeTag = params.get('tag')
+
+  // The sidebar's "+ New Note" lands here.
+  useEffect(() => {
+    if (location.state?.create) setIsCreating(true)
+  }, [location])
 
   useEffect(() => {
     listSubjects()
@@ -47,10 +42,6 @@ export default function Dashboard() {
       if (e.key === 'n' && !isCreating) {
         e.preventDefault()
         setIsCreating(true)
-      }
-      if (e.key === '/') {
-        e.preventDefault()
-        searchRef.current?.focus()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -103,95 +94,92 @@ export default function Dashboard() {
     }
   }
 
+  const crumbs = [{ label: 'All Notes', to: activeTag ? '/subjects' : undefined }]
+  if (activeTag) crumbs.push({ label: `#${activeTag}` })
+
   if (loadError) {
     return (
-      <main className="dashboard">
+      <PageShell crumbs={crumbs}>
         <p className="dashboard-error">
-          Couldn&rsquo;t reach the local server ({loadError}). Make sure{' '}
-          <code>npm run dev</code> is running — it starts both the web app and the API.
+          Couldn&rsquo;t reach the local server ({loadError}). Make sure <code>npm run dev</code> is
+          running — it starts both the web app and the API.
         </p>
-      </main>
+      </PageShell>
     )
   }
 
   if (!subjects) {
     return (
-      <main className="dashboard">
+      <PageShell crumbs={crumbs}>
         <p className="dashboard-empty">Loading…</p>
-      </main>
+      </PageShell>
     )
   }
 
-  const filteredSubjects = filterSubjects(subjects, query)
+  const filteredSubjects = subjects.filter(
+    (s) => !activeTag || s.tags?.includes(activeTag),
+  )
 
   return (
-    <main className="dashboard">
-      <header className="dashboard-header">
-        <h1>Study Ledger</h1>
-        <div className="dashboard-header-actions">
-          <Link to="/" className="btn-ghost">
-            ← Tracker
-          </Link>
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={handleExport}
-            disabled={subjects.length === 0}
-          >
-            Export
-          </button>
-          <label className="btn-ghost dashboard-import-label">
-            Import
-            <input
-              type="file"
-              accept="application/json"
-              className="dashboard-import-input"
-              onChange={handleImportFile}
-            />
-          </label>
-          {!isCreating && (
-            <button
-              className="btn-accent"
-              onClick={() => setIsCreating(true)}
-              title="New subject (n)"
-            >
-              + New subject
-            </button>
-          )}
-        </div>
-      </header>
-
-      {subjects.length > 0 && (
-        <input
-          ref={searchRef}
-          type="search"
-          className="dashboard-search"
-          placeholder="Search subjects, chapters, and sections (press /)"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+    <PageShell
+      crumbs={crumbs}
+      panel={
+        <Outline
+          title="On this page"
+          items={filteredSubjects.map((s) => ({ id: `note-${s.id}`, label: s.title, depth: 0 }))}
         />
-      )}
+      }
+    >
+      <div className="dashboard">
+        <header className="dashboard-header">
+          <h1 className="page-title">{activeTag ? `#${activeTag}` : 'All Notes'}</h1>
+          <div className="dashboard-header-actions">
+            <button type="button" className="btn-ghost" onClick={handleExport} disabled={subjects.length === 0}>
+              Export
+            </button>
+            <label className="btn-ghost dashboard-import-label">
+              Import
+              <input
+                type="file"
+                accept="application/json"
+                className="dashboard-import-input"
+                onChange={handleImportFile}
+              />
+            </label>
+            {!isCreating && (
+              <button type="button" className="btn-accent" onClick={() => setIsCreating(true)} title="New subject (n)">
+                + New subject
+              </button>
+            )}
+          </div>
+        </header>
 
-      {isCreating && (
-        <NewSubjectForm onCreate={handleCreate} onCancel={() => setIsCreating(false)} />
-      )}
 
-      {subjects.length === 0 ? (
-        <p className="dashboard-empty">No subjects yet — create one to start taking notes.</p>
-      ) : filteredSubjects.length === 0 ? (
-        <p className="dashboard-empty">No subjects match &ldquo;{query}&rdquo;.</p>
-      ) : (
-        <div className="subject-grid">
-          {filteredSubjects.map((subject) => (
-            <SubjectCard
-              key={subject.id}
-              subject={subject}
-              onDuplicate={() => handleDuplicate(subject)}
-              onDelete={() => handleDelete(subject.id)}
-            />
-          ))}
-        </div>
-      )}
-    </main>
+        {isCreating && <NewSubjectForm onCreate={handleCreate} onCancel={() => setIsCreating(false)} />}
+
+        {subjects.length === 0 ? (
+          <p className="dashboard-empty">No subjects yet — create one to start taking notes.</p>
+        ) : filteredSubjects.length === 0 ? (
+          <p className="dashboard-empty">No notebooks have this tag.</p>
+        ) : (
+          <div className="subject-grid">
+            {filteredSubjects.map((subject) => (
+              <div
+                key={subject.id}
+                id={`note-${subject.id}`}
+                className="subject-slot"
+                style={{ '--spine': notebookColor(subject.id) }}
+              >
+                <SubjectCard
+                  subject={subject}
+                  onDuplicate={() => handleDuplicate(subject)}
+                  onDelete={() => handleDelete(subject.id)}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </PageShell>
   )
 }

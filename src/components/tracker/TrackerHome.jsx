@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   getTracker,
   saveTracker,
@@ -28,11 +28,32 @@ import ImportantDates from './ImportantDates.jsx'
 import DailyBucket from './DailyBucket.jsx'
 import LongTermTasks from './LongTermTasks.jsx'
 import DailyDiary from './DailyDiary.jsx'
+import PageShell from '../shell/PageShell.jsx'
+import Outline from '../shell/Outline.jsx'
 import './TrackerHome.css'
+
+const CARDS = [
+  { id: 'focus', label: 'Focus session' },
+  { id: 'habits', label: 'Habits' },
+  { id: 'dates', label: 'Important dates' },
+  { id: 'bucket', label: 'Today’s bucket' },
+  { id: 'reading', label: 'Reading & long-term list' },
+  { id: 'journal', label: 'Daily diary' },
+].map((card) => ({ ...card, depth: 0 }))
+
+const CRUMBS = []
 
 export default function TrackerHome() {
   const [tracker, setTracker] = useState(null)
   const [loadError, setLoadError] = useState(null)
+  const { hash, key } = useLocation()
+  const isLoaded = Boolean(tracker)
+
+  useEffect(() => {
+    if (!isLoaded) return
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [isLoaded, hash, key])
 
   useEffect(() => {
     getTracker()
@@ -55,20 +76,20 @@ export default function TrackerHome() {
 
   if (loadError) {
     return (
-      <main className="tracker-page">
+      <PageShell crumbs={CRUMBS}>
         <p className="dashboard-error">
           Couldn&rsquo;t reach the local server ({loadError}). Make sure{' '}
           <code>npm run dev</code> is running — it starts both the web app and the API.
         </p>
-      </main>
+      </PageShell>
     )
   }
 
   if (!tracker) {
     return (
-      <main className="tracker-page">
+      <PageShell crumbs={CRUMBS}>
         <p className="dashboard-empty">Loading…</p>
-      </main>
+      </PageShell>
     )
   }
 
@@ -87,16 +108,17 @@ export default function TrackerHome() {
   }
 
   return (
-    <main className="tracker-page">
+    <PageShell crumbs={CRUMBS} panel={<Outline items={CARDS} title="On this page" />}>
+      <div className="tracker-page">
       <header className="tracker-header">
         <div>
           <p className="tracker-eyebrow">
-            <span>Personal</span> Daily tracker
+            {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
-          <h1>Tracker</h1>
+          <h1 className="page-title">Today</h1>
         </div>
         <Link to="/subjects" className="btn-ghost">
-          Study Ledger →
+          All Notes →
         </Link>
       </header>
 
@@ -141,6 +163,7 @@ export default function TrackerHome() {
           onSave={(dateKey, text) => update((t) => setDiaryEntry(t, dateKey, text))}
         />
       </div>
-    </main>
+      </div>
+    </PageShell>
   )
 }

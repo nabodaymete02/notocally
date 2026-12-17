@@ -1,29 +1,13 @@
 .theme-toggle {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 100;
-  padding: 6px 12px;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-  background: var(--surface);
+  padding: 1px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.7rem;
   cursor: pointer;
 }
 
 .theme-toggle:hover {
   color: var(--ink);
-  border-color: var(--accent);
-}
-
-@media (max-width: 640px) {
-  .theme-toggle {
-    top: 10px;
-    right: 10px;
-    padding: 5px 10px;
-  }
+  border-color: var(--muted);
 }

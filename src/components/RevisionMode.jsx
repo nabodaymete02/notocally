@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getSubject, findChapterForSection } from '../data/index.js'
+import PageShell from './shell/PageShell.jsx'
 import './RevisionMode.css'
 
 function shuffle(items) {
@@ -55,22 +56,29 @@ export default function RevisionMode() {
   const [tally, setTally] = useState({ correct: 0, incorrect: 0 })
   const [isFinished, setIsFinished] = useState(false)
 
+  const crumbs = [
+    { label: 'All Notes', to: '/subjects' },
+    ...(subject ? [{ label: subject.title, to: `/subject/${subject.id}` }] : []),
+    { label: 'Revise' },
+  ]
+
   if (loadError) {
     return (
-      <main className="revision-mode">
-        <Link to="/subjects" className="back-link">
-          &larr; Dashboard
-        </Link>
+      <PageShell hand crumbs={crumbs}>
+      <div className="revision-mode">
         <p className="revision-empty">Couldn&rsquo;t load this subject ({loadError}).</p>
-      </main>
+      </div>
+      </PageShell>
     )
   }
 
   if (!subject) {
     return (
-      <main className="revision-mode">
+      <PageShell hand crumbs={crumbs}>
+      <div className="revision-mode">
         <p className="dashboard-empty">Loading…</p>
-      </main>
+      </div>
+      </PageShell>
     )
   }
 
@@ -99,24 +107,21 @@ export default function RevisionMode() {
 
   if (cards.length === 0) {
     return (
-      <main className="revision-mode">
-        <Link to={`/subject/${subject.id}`} className="back-link">
-          &larr; {subject.title}
-        </Link>
+      <PageShell hand crumbs={crumbs}>
+      <div className="revision-mode">
         <h1>Revise {scopeTitle}</h1>
         <p className="revision-empty">
           No flashcards yet — add a flashcards block to a section first.
         </p>
-      </main>
+      </div>
+      </PageShell>
     )
   }
 
   if (isFinished) {
     return (
-      <main className="revision-mode">
-        <Link to={`/subject/${subject.id}`} className="back-link">
-          &larr; {subject.title}
-        </Link>
+      <PageShell hand crumbs={crumbs}>
+      <div className="revision-mode">
         <h1>Revision complete</h1>
         <p className="revision-score">
           {tally.correct} / {cards.length} correct
@@ -129,17 +134,16 @@ export default function RevisionMode() {
             Back to subject
           </Link>
         </div>
-      </main>
+      </div>
+      </PageShell>
     )
   }
 
   const card = cards[index]
 
   return (
-    <main className="revision-mode">
-      <Link to={`/subject/${subject.id}`} className="back-link">
-        &larr; {subject.title}
-      </Link>
+    <PageShell hand crumbs={crumbs}>
+      <div className="revision-mode">
       <h1>Revise {scopeTitle}</h1>
       <div className="revision-progress">
         Card {index + 1} of {cards.length}
@@ -172,6 +176,7 @@ export default function RevisionMode() {
           </button>
         )}
       </div>
-    </main>
+    </div>
+      </PageShell>
   )
 }

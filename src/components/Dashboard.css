@@ -1,9 +1,3 @@
-.dashboard {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 48px 24px 96px;
-}
-
 .dashboard-header {
   display: flex;
   align-items: center;
@@ -15,7 +9,6 @@
 
 .dashboard-header h1 {
   margin: 0;
-  font-size: 2rem;
 }
 
 .dashboard-header-actions {
@@ -36,23 +29,6 @@
   cursor: pointer;
 }
 
-.dashboard-search {
-  width: 100%;
-  padding: 10px 14px;
-  margin-bottom: 24px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface2);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 0.95rem;
-}
-
-.dashboard-search:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
 .dashboard-empty {
   color: var(--muted);
   padding: 48px 0;
@@ -68,14 +44,16 @@
   margin-top: 24px;
 }
 
-@media (max-width: 640px) {
-  .dashboard {
-    padding: 40px 16px 72px;
-  }
-}
 
 .subject-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px;
 }
+
+.subject-slot {
+  position: relative;
+  display: grid;
+  scroll-margin-top: 20px;
+}
+

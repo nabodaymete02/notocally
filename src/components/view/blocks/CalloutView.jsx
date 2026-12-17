@@ -1,3 +1,5 @@
+import RichText from '../../RichText.jsx'
+
 const LABELS = { note: 'Note', flag: 'Flag', task: 'Task' }
 
 export default function CalloutView({ block }) {
@@ -5,7 +7,9 @@ export default function CalloutView({ block }) {
   return (
     <div className={`view-callout view-callout-${block.variant}`}>
       <p className="view-callout-label">{LABELS[block.variant]}</p>
-      <p>{block.text}</p>
+      <p>
+        <RichText text={block.text} />
+      </p>
     </div>
   )
 }

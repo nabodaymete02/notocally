@@ -1,39 +1,38 @@
 .revision-mode {
   max-width: 640px;
-  margin: 0 auto;
-  padding: 48px 24px 96px;
 }
 
 .revision-progress {
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  margin: 24px 0 18px;
+  font-family: var(--hand);
   color: var(--muted);
-  margin: 24px 0 16px;
 }
 
 .revision-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 28px 24px;
+  padding: 30px 26px 24px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 3px;
+  box-shadow: var(--paper-lift);
 }
 
 .revision-question {
   margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--margin-rule);
   font-family: var(--display);
   font-size: 1.4rem;
-  font-weight: 600;
 }
 
 .revision-answer {
   margin: 0;
-  padding: 14px 16px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  border-radius: 8px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px);
+  line-height: 28px;
+  color: var(--ink);
   font-size: 1.05rem;
 }
 
@@ -65,10 +64,6 @@
 }
 
 @media (max-width: 640px) {
-  .revision-mode {
-    padding: 40px 16px 72px;
-  }
-
   .revision-card {
     padding: 20px 16px;
   }

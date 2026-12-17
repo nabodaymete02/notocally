@@ -6,6 +6,8 @@ import FlashcardsBlock from './blocks/FlashcardsBlock.jsx'
 import ImageBlock from './blocks/ImageBlock.jsx'
 import PdfBlock from './blocks/PdfBlock.jsx'
 import LinkBlock from './blocks/LinkBlock.jsx'
+import QuoteBlock from './blocks/QuoteBlock.jsx'
+import ChecklistBlock from './blocks/ChecklistBlock.jsx'
 import './blocks/Blocks.css'
 import './Block.css'
 
@@ -18,6 +20,8 @@ const BLOCK_COMPONENTS = {
   image: ImageBlock,
   pdf: PdfBlock,
   link: LinkBlock,
+  quote: QuoteBlock,
+  checklist: ChecklistBlock,
 }
 
 export default function Block({
