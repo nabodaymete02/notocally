@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   createChapter,
@@ -14,6 +14,7 @@ import {
   deleteBlock,
   reorderBlocks,
   getSubjectProgress,
+  renameSubject,
 } from '../data/index.js'
 import ChapterEdit from './ChapterEdit.jsx'
 import InlineAddForm from './InlineAddForm.jsx'
@@ -27,6 +28,76 @@ import AudioMemo from './shell/AudioMemo.jsx'
 import { useSubject } from '../hooks/useSubject.js'
 import './SubjectEdit.css'
 
+// The notebook's title and description, edited in place like chapter titles.
+function NotebookHeading({ subject, onSave }) {
+  const [field, setField] = useState(null) // 'title' | 'description' | null
+  const [draft, setDraft] = useState('')
+  const cancelled = useRef(false)
+
+  function start(name) {
+    cancelled.current = false
+    setDraft(subject[name] ?? '')
+    setField(name)
+  }
+
+  function commit() {
+    if (cancelled.current) return
+    const value = draft.trim()
+    const current = subject[field] ?? ''
+    // A notebook always keeps a title; an empty description just clears it.
+    if (value !== current && (value || field === 'description')) {
+      onSave({ title: subject.title, description: subject.description ?? '', [field]: value })
+    }
+    setField(null)
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      commit()
+    }
+    if (e.key === 'Escape') {
+      cancelled.current = true
+      setField(null)
+    }
+  }
+
+  const inputProps = {
+    value: draft,
+    autoFocus: true,
+    onChange: (e) => setDraft(e.target.value),
+    onBlur: commit,
+    onKeyDown: handleKeyDown,
+  }
+
+  return (
+    <>
+      {field === 'title' ? (
+        <input className="page-title subject-edit-title-input" aria-label="Notebook title" {...inputProps} />
+      ) : (
+        <h1 className="page-title subject-edit-title" title="Click to rename" onClick={() => start('title')}>
+          {subject.title}
+        </h1>
+      )}
+      {field === 'description' ? (
+        <input
+          className="subject-edit-desc subject-edit-desc-input"
+          aria-label="Notebook description"
+          placeholder="A short description"
+          {...inputProps}
+        />
+      ) : (
+        <p
+          className={`subject-edit-desc subject-edit-editable${subject.description ? '' : ' subject-edit-desc-empty'}`}
+          onClick={() => start('description')}
+        >
+          {subject.description || '+ Add a description'}
+        </p>
+      )}
+    </>
+  )
+}
+
 export default function SubjectEdit() {
   const { subjectId } = useParams()
   const { subject, loadError, update } = useSubject(subjectId)
@@ -35,6 +106,38 @@ export default function SubjectEdit() {
   const activeSectionId = useRef(null)
   const { state } = useLocation()
   const openMenuOnLoad = useRef(Boolean(state?.slash))
+  // The last delete, which can be undone until anything else changes.
+  const [undo, setUndo] = useState(null)
+
+  const edit = useCallback(
+    (fn) => {
+      setUndo(null)
+      update(fn)
+    },
+    [update],
+  )
+
+  function remove(label, fn) {
+    let before = null
+    update((s) => {
+      before = s
+      return fn(s)
+    })
+    if (before) setUndo({ label, before })
+  }
+
+  function handleUndo() {
+    if (!undo) return
+    const { before } = undo
+    setUndo(null)
+    update(() => ({ ...before, updatedAt: new Date().toISOString() }))
+  }
+
+  useEffect(() => {
+    if (!undo) return
+    const timer = setTimeout(() => setUndo(null), 8000)
+    return () => clearTimeout(timer)
+  }, [undo])
 
   // "/" opens the component menu for the last section touched (else the first).
   function openSlashMenu() {
@@ -45,8 +148,14 @@ export default function SubjectEdit() {
 
   useEffect(() => {
     function handleKeyDown(e) {
+      const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)
+      if (undo && !typing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault()
+        handleUndo()
+        return
+      }
       if (e.key !== '/' || e.ctrlKey || e.metaKey) return
-      if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return
+      if (typing) return
       e.preventDefault()
       openSlashMenu()
     }
@@ -76,16 +185,17 @@ export default function SubjectEdit() {
   }
 
   function handleAddChapter(title) {
-    update((s) => createChapter(s, { title }).subject)
+    edit((s) => createChapter(s, { title }).subject)
     setIsAddingChapter(false)
   }
 
   function handleRenameChapter(chapterId, title) {
-    update((s) => renameChapter(s, chapterId, title))
+    edit((s) => renameChapter(s, chapterId, title))
   }
 
   function handleDeleteChapter(chapterId) {
-    update((s) => deleteChapter(s, chapterId))
+    const title = subject.chapters.find((c) => c.id === chapterId)?.title
+    remove(`Deleted chapter “${title}”`, (s) => deleteChapter(s, chapterId))
   }
 
   function handleMoveChapter(chapterId, direction) {
@@ -96,19 +206,20 @@ export default function SubjectEdit() {
     const temp = ids[index]
     ids[index] = ids[targetIndex]
     ids[targetIndex] = temp
-    update((s) => reorderChapters(s, ids))
+    edit((s) => reorderChapters(s, ids))
   }
 
   function handleAddSection(chapterId, title) {
-    update((s) => createSection(s, chapterId, { title }).subject)
+    edit((s) => createSection(s, chapterId, { title }).subject)
   }
 
   function handleRenameSection(chapterId, sectionId, title) {
-    update((s) => updateSection(s, chapterId, sectionId, { title }))
+    edit((s) => updateSection(s, chapterId, sectionId, { title }))
   }
 
   function handleDeleteSection(chapterId, sectionId) {
-    update((s) => deleteSection(s, chapterId, sectionId))
+    const title = subject.chapters.find((c) => c.id === chapterId)?.sections.find((x) => x.id === sectionId)?.title
+    remove(`Deleted section “${title}”`, (s) => deleteSection(s, chapterId, sectionId))
   }
 
   function handleMoveSection(chapterId, sectionId, direction) {
@@ -120,12 +231,12 @@ export default function SubjectEdit() {
     const temp = ids[index]
     ids[index] = ids[targetIndex]
     ids[targetIndex] = temp
-    update((s) => reorderSections(s, chapterId, ids))
+    edit((s) => reorderSections(s, chapterId, ids))
   }
 
   function handleAddBlock(chapterId, sectionId, block) {
     let created
-    update((s) => {
+    edit((s) => {
       const result = addBlock(s, chapterId, sectionId, block)
       created = result.block
       return result.subject
@@ -134,11 +245,11 @@ export default function SubjectEdit() {
   }
 
   function handleUpdateBlock(chapterId, sectionId, blockId, patch) {
-    update((s) => updateBlock(s, chapterId, sectionId, blockId, patch))
+    edit((s) => updateBlock(s, chapterId, sectionId, blockId, patch))
   }
 
   function handleDeleteBlock(chapterId, sectionId, blockId) {
-    update((s) => deleteBlock(s, chapterId, sectionId, blockId))
+    remove('Deleted block', (s) => deleteBlock(s, chapterId, sectionId, blockId))
   }
 
   function handleMoveBlock(chapterId, sectionId, blockId, direction) {
@@ -151,7 +262,7 @@ export default function SubjectEdit() {
     const temp = ids[index]
     ids[index] = ids[targetIndex]
     ids[targetIndex] = temp
-    update((s) => reorderBlocks(s, chapterId, sectionId, ids))
+    edit((s) => reorderBlocks(s, chapterId, sectionId, ids))
   }
 
   const progress = getSubjectProgress(subject)
@@ -168,14 +279,13 @@ export default function SubjectEdit() {
         <>
           <Outline items={subjectOutline(subject)} />
           <Connections subject={subject} />
-          <AudioMemo subject={subject} update={update} />
+          <AudioMemo subject={subject} update={edit} />
         </>
       }
     >
     <div className="subject-edit">
-      <h1 className="page-title">{subject.title}</h1>
-      {subject.description && <p className="subject-edit-desc">{subject.description}</p>}
-      <TagEditor tags={subject.tags} onChange={(tags) => update((s) => ({ ...s, tags }))} />
+      <NotebookHeading subject={subject} onSave={(names) => edit((s) => renameSubject(s, names))} />
+      <TagEditor tags={subject.tags} onChange={(tags) => edit((s) => ({ ...s, tags }))} />
       <FormatToolbar />
 
       {subject.chapters.length === 0 ? (
@@ -226,6 +336,18 @@ export default function SubjectEdit() {
         </button>
       )}
     </div>
+
+    {undo && (
+      <div
+        role="status"
+        className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-solid border-line bg-card px-4 py-2 text-sm shadow-lg"
+      >
+        <span className="max-w-[50vw] truncate">{undo.label}</span>
+        <button type="button" className="btn-ghost" onClick={handleUndo}>
+          Undo
+        </button>
+      </div>
+    )}
     </PageShell>
   )
 }
