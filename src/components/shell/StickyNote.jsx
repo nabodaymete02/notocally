@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const KEY = 'noted:sticky'
+const KEY = 'notocally:sticky'
 
 function load() {
   try {

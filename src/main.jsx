@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import './data/storage.js' // must run before any component reads localStorage
 import { createRoot } from 'react-dom/client'
 // Styles come before App so component stylesheets can override the globals.
 import './styles/app.css'

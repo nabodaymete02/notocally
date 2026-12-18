@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import './ThemeToggle.css'
 
-const STORAGE_KEY = 'study-ledger:theme'
+const STORAGE_KEY = 'notocally:theme'
 const ORDER = ['system', 'light', 'dark']
 const LABELS = { system: 'Auto', light: 'Light', dark: 'Dark' }
 

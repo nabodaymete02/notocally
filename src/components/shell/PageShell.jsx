@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react'
 import { Link } from 'react-router-dom'
 import StickyNote from './StickyNote.jsx'
 
-const MODE_KEY = 'study-ledger:paper'
+const MODE_KEY = 'notocally:paper'
 const MODES = ['lines', 'plain', 'grid']
 
 function loadMode() {

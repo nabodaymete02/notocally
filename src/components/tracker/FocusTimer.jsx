@@ -3,8 +3,8 @@ import { todaysFocusMinutes } from '../../data/index.js'
 import { IconBell, IconBellOff } from '../icons.jsx'
 import './FocusTimer.css'
 
-const STORAGE_KEY = 'study-ledger:timer'
-const MUTE_KEY = 'study-ledger:timer-muted'
+const STORAGE_KEY = 'notocally:timer'
+const MUTE_KEY = 'notocally:timer-muted'
 const PRESETS = [25, 45, 60, 90]
 const KINDS = [
   { value: 'study', label: 'Study' },
