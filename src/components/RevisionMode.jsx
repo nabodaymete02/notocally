@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getSubject, findChapterForSection } from '../data/index.js'
 import PageShell from './shell/PageShell.jsx'
+import RichText from './RichText.jsx'
 import './RevisionMode.css'
 
 function shuffle(items) {
@@ -20,7 +21,9 @@ function collectCards(sections) {
   sections.forEach((section) => {
     section.blocks.forEach((block) => {
       if (block.type === 'flashcards') {
-        block.cards.forEach((card) => collected.push(card))
+        ;(block.cards ?? []).forEach((card) => {
+          if (card.question || card.answer) collected.push(card)
+        })
       }
     })
   })
@@ -44,17 +47,58 @@ export default function RevisionMode() {
       )
     : null
 
-  const cards = useMemo(() => {
+  const allCards = useMemo(() => {
     if (!subject) return []
     const scope = section ? [section] : subject.chapters.flatMap((c) => c.sections)
-    return shuffle(collectCards(scope))
+    return collectCards(scope)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subject, sectionId])
 
+  // The current round: every card, or only the ones missed last round, shuffled.
+  const [cards, setCards] = useState([])
   const [index, setIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
-  const [tally, setTally] = useState({ correct: 0, incorrect: 0 })
+  const [missed, setMissed] = useState([])
   const [isFinished, setIsFinished] = useState(false)
+
+  function startRound(deck) {
+    setCards(shuffle(deck))
+    setIndex(0)
+    setIsRevealed(false)
+    setMissed([])
+    setIsFinished(false)
+  }
+
+  useEffect(() => {
+    startRound(allCards)
+  }, [allCards])
+
+  // Space or Enter reveals; then 1 / ← for "missed it" and 2 / → for "got it".
+  const keys = useRef(null)
+  const gradeRef = useRef(null) // set to handleGrade on each render
+  keys.current = { cards, isRevealed, isFinished }
+  useEffect(() => {
+    function handleKeyDown(e) {
+      const { cards: deck, isRevealed: revealed, isFinished: done } = keys.current
+      if (done || deck.length === 0 || e.ctrlKey || e.metaKey || e.altKey) return
+      const focused = document.activeElement?.tagName
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(focused)) return
+      // A focused link or button keeps its own Space/Enter.
+      if (['A', 'BUTTON'].includes(focused) && (e.key === ' ' || e.key === 'Enter')) return
+      if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault()
+        setIsRevealed(true)
+      } else if (revealed && (e.key === '1' || e.key === 'ArrowLeft')) {
+        e.preventDefault()
+        gradeRef.current(false)
+      } else if (revealed && (e.key === '2' || e.key === 'ArrowRight')) {
+        e.preventDefault()
+        gradeRef.current(true)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   const crumbs = [
     { label: 'All Notes', to: '/subjects' },
@@ -85,10 +129,7 @@ export default function RevisionMode() {
   const scopeTitle = section ? section.title : subject.title
 
   function handleGrade(isCorrect) {
-    setTally((prev) => ({
-      correct: prev.correct + (isCorrect ? 1 : 0),
-      incorrect: prev.incorrect + (isCorrect ? 0 : 1),
-    }))
+    if (!isCorrect) setMissed((prev) => [...prev, cards[index]])
     const next = index + 1
     if (next >= cards.length) {
       setIsFinished(true)
@@ -98,14 +139,9 @@ export default function RevisionMode() {
     }
   }
 
-  function handleRestart() {
-    setIndex(0)
-    setIsRevealed(false)
-    setTally({ correct: 0, incorrect: 0 })
-    setIsFinished(false)
-  }
+  gradeRef.current = handleGrade
 
-  if (cards.length === 0) {
+  if (allCards.length === 0) {
     return (
       <PageShell hand crumbs={crumbs}>
       <div className="revision-mode">
@@ -124,11 +160,20 @@ export default function RevisionMode() {
       <div className="revision-mode">
         <h1>Revision complete</h1>
         <p className="revision-score">
-          {tally.correct} / {cards.length} correct
+          {cards.length - missed.length} / {cards.length} correct
         </p>
         <div className="revision-actions">
-          <button type="button" className="btn-accent" onClick={handleRestart}>
-            Revise again
+          {missed.length > 0 && (
+            <button type="button" className="btn-accent" onClick={() => startRound(missed)}>
+              Retry {missed.length} missed
+            </button>
+          )}
+          <button
+            type="button"
+            className={missed.length > 0 ? 'btn-ghost' : 'btn-accent'}
+            onClick={() => startRound(allCards)}
+          >
+            Revise all again
           </button>
           <Link to={`/subject/${subject.id}`} className="btn-ghost">
             Back to subject
@@ -140,6 +185,7 @@ export default function RevisionMode() {
   }
 
   const card = cards[index]
+  if (!card) return null
 
   return (
     <PageShell hand crumbs={crumbs}>
@@ -150,12 +196,12 @@ export default function RevisionMode() {
       </div>
       <div className="revision-card">
         <p className="revision-question">
-          {card.question || <span className="block-placeholder">(blank question)</span>}
+          {card.question ? <RichText text={card.question} /> : <span className="block-placeholder">(blank question)</span>}
         </p>
         {isRevealed ? (
           <>
             <p className="revision-answer">
-              {card.answer || <span className="block-placeholder">(blank answer)</span>}
+              {card.answer ? <RichText text={card.answer} /> : <span className="block-placeholder">(blank answer)</span>}
             </p>
             <div className="revision-grade-actions">
               <button
@@ -163,16 +209,16 @@ export default function RevisionMode() {
                 className="btn-ghost revision-grade-wrong"
                 onClick={() => handleGrade(false)}
               >
-                Missed it
+                Missed it <kbd className="revision-key">1</kbd>
               </button>
               <button type="button" className="btn-accent" onClick={() => handleGrade(true)}>
-                Got it
+                Got it <kbd className="revision-key">2</kbd>
               </button>
             </div>
           </>
         ) : (
           <button type="button" className="btn-accent" onClick={() => setIsRevealed(true)}>
-            Reveal answer
+            Reveal answer <kbd className="revision-key">Space</kbd>
           </button>
         )}
       </div>

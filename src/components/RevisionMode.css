@@ -72,3 +72,18 @@
     font-size: 1.2rem;
   }
 }
+
+.revision-key {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.7em;
+  opacity: 0.6;
+}
+
+@media (hover: none) {
+  .revision-key {
+    display: none;
+  }
+}
