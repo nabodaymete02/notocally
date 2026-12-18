@@ -70,34 +70,63 @@ export function connectionsFor(subject, subjects) {
     .filter((c) => c.reasons.length > 0)
 }
 
+// Every word of the query must appear (in any order). Results whose title
+// matches come first, then matches inside the note text.
+export function searchTerms(query) {
+  return query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+}
+
+function snippetAround(body, terms) {
+  const lower = body.toLowerCase()
+  const at = Math.min(...terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0))
+  if (!Number.isFinite(at)) return ''
+  let from = Math.max(0, at - 30)
+  if (from > 0) from = body.indexOf(' ', from) + 1 || from // start on a word
+  const to = Math.min(body.length, at + 70)
+  return `${from > 0 ? '…' : ''}${body.slice(from, to).trim()}${to < body.length ? '…' : ''}`
+}
+
 export function searchLibrary(subjects, query, limit = 30) {
-  const q = query.trim().toLowerCase()
+  const terms = searchTerms(query)
   const results = []
-  const has = (text) => String(text ?? '').toLowerCase().includes(q)
+  const all = (...texts) => {
+    const hay = texts.flat().filter(Boolean).join(' ').toLowerCase()
+    return terms.every((t) => hay.includes(t))
+  }
+  const score = (title) => (all(title) ? 2 : 1)
+
   for (const subject of subjects) {
     const base = `/subject/${subject.id}`
-    if (!q || has(subject.title) || has(subject.description) || (subject.tags ?? []).some(has)) {
-      results.push({ key: subject.id, id: subject.id, title: subject.title, context: 'Notebook', to: base })
+    if (!terms.length || all(subject.title, subject.description, subject.tags ?? [])) {
+      results.push({
+        key: subject.id,
+        id: subject.id,
+        title: subject.title,
+        context: 'Notebook',
+        to: base,
+        score: terms.length ? score(subject.title) + 1 : 0,
+      })
     }
-    if (!q) continue
+    if (!terms.length) continue
     for (const chapter of subject.chapters) {
-      if (has(chapter.title)) {
-        results.push({ key: chapter.id, id: subject.id, title: chapter.title, context: subject.title, to: `${base}#ch-${chapter.id}` })
+      if (all(chapter.title)) {
+        results.push({ key: chapter.id, id: subject.id, title: chapter.title, context: subject.title, to: `${base}#ch-${chapter.id}`, score: 2 })
       }
       for (const section of chapter.sections) {
         const body = section.blocks.map(blockText).join(' ')
-        if (!has(section.title) && !has(body)) continue
-        const at = body.toLowerCase().indexOf(q)
+        if (!all(section.title, body)) continue
         results.push({
           key: section.id,
           id: subject.id,
           title: section.title,
           context: `${subject.title} › ${chapter.title}`,
-          snippet: at >= 0 ? body.slice(Math.max(0, at - 30), at + 60) : '',
+          snippet: snippetAround(body, terms),
           to: `${base}#sec-${section.id}`,
+          score: score(section.title),
         })
       }
     }
   }
-  return results.slice(0, limit)
+  // Array sort is stable, so equal scores keep notebook order.
+  return results.sort((a, b) => b.score - a.score).slice(0, limit)
 }

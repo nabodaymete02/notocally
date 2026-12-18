@@ -1,8 +1,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLibrary } from '../../hooks/useLibrary.js'
-import { searchLibrary } from '../../data/library.js'
+import { searchLibrary, searchTerms } from '../../data/library.js'
 import { NotebookMark } from '../icons.jsx'
+
+// Wraps every occurrence of the search words in <mark>.
+function Highlight({ text, terms }) {
+  if (!terms.length || !text) return text
+  const pattern = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi')
+  return String(text)
+    .split(pattern)
+    .map((part, i) => (i % 2 ? <mark key={i} className="rounded-sm px-0.5" style={{ background: 'var(--sticky)', color: 'var(--sticky-ink)' }}>{part}</mark> : part))
+}
 
 export default function SearchPalette({ onClose }) {
   const subjects = useLibrary()
@@ -10,6 +19,7 @@ export default function SearchPalette({ onClose }) {
   const [query, setQuery] = useState('')
   const [cursor, setCursor] = useState(0)
   const results = searchLibrary(subjects, query)
+  const terms = searchTerms(query)
 
   function open(result) {
     onClose()
@@ -59,10 +69,17 @@ export default function SearchPalette({ onClose }) {
                   <NotebookMark id={r.id} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium">{r.title}</span>
+                  <span className="block truncate text-sm font-medium">
+                    <Highlight text={r.title} terms={terms} />
+                  </span>
                   <span className="block truncate text-xs text-muted">
                     {r.context}
-                    {r.snippet ? ` · ${r.snippet}` : ''}
+                    {r.snippet && (
+                      <>
+                        {' · '}
+                        <Highlight text={r.snippet} terms={terms} />
+                      </>
+                    )}
                   </span>
                 </span>
               </button>
