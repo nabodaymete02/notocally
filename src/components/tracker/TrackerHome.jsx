@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   getTracker,
@@ -46,6 +46,9 @@ const CRUMBS = []
 export default function TrackerHome() {
   const [tracker, setTracker] = useState(null)
   const [loadError, setLoadError] = useState(null)
+  // Like useSubject: changes apply to the latest tracker and saves land in order.
+  const latest = useRef(null)
+  const queue = useRef(Promise.resolve())
   const { hash, key } = useLocation()
   const isLoaded = Boolean(tracker)
 
@@ -60,18 +63,23 @@ export default function TrackerHome() {
       .then((loaded) => {
         const base = loaded ? { ...loaded, diary: loaded.diary ?? {} } : createDefaultTracker()
         const pruned = pruneDoneToday(base)
+        latest.current = pruned
         setTracker(pruned)
-        if (!loaded || pruned !== base) saveTracker(pruned).catch(() => {})
+        if (!loaded || pruned !== base) save(pruned, () => {})
       })
       .catch((err) => setLoadError(err.message))
   }, [])
 
+  function save(next, onError) {
+    queue.current = queue.current.then(() => saveTracker(next)).catch(onError)
+  }
+
   function update(fn) {
-    setTracker((prev) => {
-      const next = fn(prev)
-      saveTracker(next).catch((err) => window.alert(`Save failed: ${err.message}`))
-      return next
-    })
+    if (!latest.current) return
+    const next = fn(latest.current)
+    latest.current = next
+    setTracker(next)
+    save(next, (err) => window.alert(`Save failed: ${err.message}`))
   }
 
   if (loadError) {

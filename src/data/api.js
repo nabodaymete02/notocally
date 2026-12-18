@@ -8,7 +8,7 @@ async function request(url, options) {
   return res.json()
 }
 
-export const LIBRARY_CHANGED = 'noted:library-changed'
+export const LIBRARY_CHANGED = 'notocally:library-changed'
 
 async function mutate(url, options) {
   const result = await request(url, options)
@@ -21,7 +21,7 @@ export function listSubjects() {
 }
 
 export function getSubject(id) {
-  return request(`/api/subjects/${id}`)
+  return request(`/api/subjects/${encodeURIComponent(id)}`)
 }
 
 export function createSubject(subject) {
@@ -33,7 +33,7 @@ export function createSubject(subject) {
 }
 
 export function saveSubject(subject) {
-  return mutate(`/api/subjects/${subject.id}`, {
+  return mutate(`/api/subjects/${encodeURIComponent(subject.id)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(subject),
@@ -41,7 +41,7 @@ export function saveSubject(subject) {
 }
 
 export function deleteSubject(id) {
-  return mutate(`/api/subjects/${id}`, { method: 'DELETE' })
+  return mutate(`/api/subjects/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
 export function getTracker() {
@@ -59,7 +59,7 @@ export function saveTracker(tracker) {
 export async function uploadAsset(subjectId, file) {
   const form = new FormData()
   form.append('file', file)
-  const res = await fetch(`/api/subjects/${subjectId}/assets`, { method: 'POST', body: form })
+  const res = await fetch(`/api/subjects/${encodeURIComponent(subjectId)}/assets`, { method: 'POST', body: form })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     throw new Error(body.error || `Upload failed: ${res.status}`)
